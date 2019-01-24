@@ -106,9 +106,11 @@ sqlStatement
     | administrationStatement | utilityStatement
     ;
 ```
-可以一次解析多条sql语句：sqlStatements
+root入口表面，可以一次解析多条sql语句，即语法：sqlStatements
 
-先看select。按关键字依次进入select的语法定义：sqlStatements -> sqlStatement -> dmlStatement -> selectStatement -> querySpecification
+先分析select的语法。按关键字依次进入select的语法定义：
+```sqlStatements -> sqlStatement -> dmlStatement -> selectStatement -> querySpecification```
+简化的select语法为querySpecification，包括相关的子语法如下：
 ```
 querySpecification
     : SELECT selectSpec* selectElements selectIntoExpression?
@@ -183,4 +185,57 @@ ID:                                  ID_LITERAL;
 REVERSE_QUOTE_ID:                    '`' ~'`'+ '`';
 -----------------
 fragment ID_LITERAL:                 [A-Z_$0-9]*?[A-Z_$]+?[A-Z_$0-9]*;
+```
+由上可见，ID语法仅支持大写字母
+
+## grammar解析过程
+没有找到打印AST树形结构的办法，只好遍历过程来查看。上文的代码中，enterSqlStatement进入sql解析后，递归printContent打印子节点，可以一窥AST的树形结构
+输入sql
+```
+SELECT A FROM TB_TEST WHERE NAME = "abc";
+```
+得到递归输出
+```
+[root@localhost antlr]# python main.py test.sql
+root SELECTAFROMTB_TESTWHERENAME="abc";<EOF>
+sqls SELECTAFROMTB_TESTWHERENAME="abc";
+sql SELECTAFROMTB_TESTWHERENAME="abc" <class 'MySqlParser.SqlStatementContext'>
+dml [647 636 616]
+print context: 0 <class 'MySqlParser.DmlStatementContext'> SELECTAFROMTB_TESTWHERENAME="abc"
+print context: 1 <class 'MySqlParser.SimpleSelectContext'> SELECTAFROMTB_TESTWHERENAME="abc"
+print context: 2 <class 'MySqlParser.QuerySpecificationContext'> SELECTAFROMTB_TESTWHERENAME="abc"
+print context: 3 <class 'antlr4.tree.Tree.TerminalNodeImpl'> SELECT
+print context: 3 <class 'MySqlParser.SelectElementsContext'> A
+print context: 4 <class 'MySqlParser.SelectColumnElementContext'> A
+print context: 5 <class 'MySqlParser.FullColumnNameContext'> A
+print context: 6 <class 'MySqlParser.UidContext'> A
+print context: 7 <class 'MySqlParser.SimpleIdContext'> A
+print context: 8 <class 'antlr4.tree.Tree.TerminalNodeImpl'> A
+print context: 3 <class 'MySqlParser.FromClauseContext'> FROMTB_TESTWHERENAME="abc"
+print context: 4 <class 'antlr4.tree.Tree.TerminalNodeImpl'> FROM
+print context: 4 <class 'MySqlParser.TableSourcesContext'> TB_TEST
+print context: 5 <class 'MySqlParser.TableSourceBaseContext'> TB_TEST
+print context: 6 <class 'MySqlParser.AtomTableItemContext'> TB_TEST
+print context: 7 <class 'MySqlParser.TableNameContext'> TB_TEST
+print context: 8 <class 'MySqlParser.FullIdContext'> TB_TEST
+print context: 9 <class 'MySqlParser.UidContext'> TB_TEST
+print context: 10 <class 'MySqlParser.SimpleIdContext'> TB_TEST
+print context: 11 <class 'antlr4.tree.Tree.TerminalNodeImpl'> TB_TEST
+print context: 4 <class 'antlr4.tree.Tree.TerminalNodeImpl'> WHERE
+print context: 4 <class 'MySqlParser.PredicateExpressionContext'> NAME="abc"
+print context: 5 <class 'MySqlParser.BinaryComparasionPredicateContext'> NAME="abc"
+print context: 6 <class 'MySqlParser.ExpressionAtomPredicateContext'> NAME
+print context: 7 <class 'MySqlParser.FullColumnNameExpressionAtomContext'> NAME
+print context: 8 <class 'MySqlParser.FullColumnNameContext'> NAME
+print context: 9 <class 'MySqlParser.UidContext'> NAME
+print context: 10 <class 'MySqlParser.SimpleIdContext'> NAME
+print context: 11 <class 'MySqlParser.KeywordsCanBeIdContext'> NAME
+print context: 12 <class 'antlr4.tree.Tree.TerminalNodeImpl'> NAME
+print context: 6 <class 'MySqlParser.ComparisonOperatorContext'> =
+print context: 7 <class 'antlr4.tree.Tree.TerminalNodeImpl'> =
+print context: 6 <class 'MySqlParser.ExpressionAtomPredicateContext'> "abc"
+print context: 7 <class 'MySqlParser.ConstantExpressionAtomContext'> "abc"
+print context: 8 <class 'MySqlParser.ConstantContext'> "abc"
+print context: 9 <class 'MySqlParser.StringLiteralContext'> "abc"
+print context: 10 <class 'antlr4.tree.Tree.TerminalNodeImpl'> "abc"
 ```
