@@ -77,6 +77,7 @@ sqls SELECTFROM_WHERE="abc";
 ```
 SELECT `a` FROM `tb_test` WHERE `name` = "abc";
 ```
+解析出来的关键字带上了反引号
 ```
 [root@localhost antlr]# python main.py test.sql
 root SELECT`a`FROM`tb_test`WHERE`name`="abc";<EOF>
