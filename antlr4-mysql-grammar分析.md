@@ -62,3 +62,26 @@ select a from tb_test where name = "abc";
 line 1:16 mismatched input '_' expecting {<EOF>, 'ALTER', 'ANALYZE', 'CALL', 'CHANGE', 'CHECK', 'CREATE', 'DELETE', 'DESC', 'DESCRIBE', 'DROP', 'EXPLAIN', 'GRANT', 'INSERT', 'KILL', 'LOAD', 'LOCK', 'OPTIMIZE', 'PURGE', 'RELEASE', 'RENAME', 'REPLACE', 'REVOKE', 'SELECT', 'SET', 'SHOW', 'UNLOCK', 'UPDATE', 'USE', 'BEGIN', 'BINLOG', 'CACHE', 'CHECKSUM', 'COMMIT', 'DEALLOCATE', 'DO', 'FLUSH', 'HANDLER', 'HELP', 'INSTALL', 'PREPARE', 'REPAIR', 'RESET', 'ROLLBACK', 'SAVEPOINT', 'START', 'STOP', 'TRUNCATE', 'UNINSTALL', 'XA', 'EXECUTE', 'SHUTDOWN', '--', '(', ';'}
 root _="abc";
 ```
+这里说明``select``关键字解析就报错。把mysql关键字改成大写
+```
+SELECT a FROM tb_test WHERE name = "abc";
+```
+依然报错。解析成功的部分也丢掉了值，比如字段名
+```
+[root@localhost antlr]# python main.py test.sql
+line 1:9 no viable alternative at input 'SELECT a FROM'
+root SELECTFROM_WHERE="abc";<EOF>
+sqls SELECTFROM_WHERE="abc";
+```
+加上反引号
+```
+SELECT `a` FROM `tb_test` WHERE `name` = "abc";
+```
+```
+[root@localhost antlr]# python main.py test.sql
+root SELECT`a`FROM`tb_test`WHERE`name`="abc";<EOF>
+sqls SELECT`a`FROM`tb_test`WHERE`name`="abc";
+sql SELECT`a`FROM`tb_test`WHERE`name`="abc" <class 'MySqlParser.SqlStatementContext'>
+dml [647 636 616]
+......
+```
