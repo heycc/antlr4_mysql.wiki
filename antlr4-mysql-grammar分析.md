@@ -51,3 +51,5 @@ if __name__ == '__main__':
 
 ## 分析过程
 **大小写问题**
+输入sql
+```select a from tb_test where name = "abc";```
