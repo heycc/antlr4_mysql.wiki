@@ -85,3 +85,24 @@ sql SELECT`a`FROM`tb_test`WHERE`name`="abc" <class 'MySqlParser.SqlStatementCont
 dml [647 636 616]
 ......
 ```
+
+** 分析grammar语法 **
+MySqlParser.g4是正式的语法。找到root入口
+```
+root
+    : sqlStatements? MINUSMINUS? EOF
+    ;
+
+sqlStatements
+    : (sqlStatement MINUSMINUS? SEMI | emptyStatement)*
+    (sqlStatement (MINUSMINUS? SEMI)? | emptyStatement)
+    ;
+
+sqlStatement
+    : ddlStatement | dmlStatement | transactionStatement
+    | replicationStatement | preparedStatement
+    | administrationStatement | utilityStatement
+    ;
+```
+可以一次解析多条sql语句：sqlStatements
+先看select。按关键字依次进入select的语法定义：sqlStatements -> sqlStatement -> dmlStatement -> selectStatement -> querySpecification
