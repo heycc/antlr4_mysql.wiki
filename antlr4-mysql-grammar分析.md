@@ -88,6 +88,7 @@ dml [647 636 616]
 ```
 
 **分析grammar语法**
+
 MySqlParser.g4是正式的语法。找到root入口
 ```
 root
@@ -108,3 +109,78 @@ sqlStatement
 可以一次解析多条sql语句：sqlStatements
 
 先看select。按关键字依次进入select的语法定义：sqlStatements -> sqlStatement -> dmlStatement -> selectStatement -> querySpecification
+```
+querySpecification
+    : SELECT selectSpec* selectElements selectIntoExpression?
+      fromClause? orderByClause? limitClause?
+    | SELECT selectSpec* selectElements
+    fromClause? orderByClause? limitClause? selectIntoExpression?
+    ;
+---------------
+fromClause
+    : FROM tableSources
+      (WHERE whereExpr=expression)?
+      (
+        GROUP BY
+        groupByItem (',' groupByItem)*
+        (WITH ROLLUP)?
+      )?
+      (HAVING havingExpr=expression)?
+    ;
+---------------
+tableSources
+    : tableSource (',' tableSource)*
+    ;
+
+tableSource
+    : tableSourceItem joinPart*                                     #tableSourceBase
+    | '(' tableSourceItem joinPart* ')'                             #tableSourceNested
+    ;
+
+tableSourceItem
+    : tableName
+      (PARTITION '(' uidList ')' )? (AS? alias=uid)?
+      (indexHint (',' indexHint)* )?                                #atomTableItem
+    | (
+      selectStatement
+      | '(' parenthesisSubquery=selectStatement ')'
+      )
+      AS? alias=uid                                                 #subqueryTableItem
+    | '(' tableSources ')'                                          #tableSourcesItem
+    ;
+------------------
+fullId
+    : uid (DOT_ID | '.' uid)?
+    ;
+
+tableName
+    : fullId
+    ;
+------------------
+uid
+    : simpleId
+    //| DOUBLE_QUOTE_ID
+    | REVERSE_QUOTE_ID
+    | CHARSET_REVERSE_QOUTE_STRING
+    ;
+
+simpleId
+    : ID
+    | charsetNameBase
+    | transactionLevelBase
+    | engineName
+    | privilegesBase
+    | intervalTypeBase
+    | dataTypeBase
+    | keywordsCanBeId
+    | functionNameBase
+    ;
+```
+ID的语法在MySQLLexer.g4中
+```
+ID:                                  ID_LITERAL;
+// DOUBLE_QUOTE_ID:                  '"' ~'"'+ '"';
+REVERSE_QUOTE_ID:                    '`' ~'`'+ '`';
+-----------------
+fragment ID_LITERAL:                 [A-Z_$0-9]*?[A-Z_$]+?[A-Z_$0-9]*;
+```
