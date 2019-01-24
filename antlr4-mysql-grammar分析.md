@@ -57,7 +57,7 @@ if __name__ == '__main__':
 select a from tb_test where name = "abc";
 ```
 解析报错
-```sh
+```bash
 [root@localhost antlr]# python main.py test.sql
 line 1:16 mismatched input '_' expecting {<EOF>, 'ALTER', 'ANALYZE', 'CALL', 'CHANGE', 'CHECK', 'CREATE', 'DELETE', 'DESC', 'DESCRIBE', 'DROP', 'EXPLAIN', 'GRANT', 'INSERT', 'KILL', 'LOAD', 'LOCK', 'OPTIMIZE', 'PURGE', 'RELEASE', 'RENAME', 'REPLACE', 'REVOKE', 'SELECT', 'SET', 'SHOW', 'UNLOCK', 'UPDATE', 'USE', 'BEGIN', 'BINLOG', 'CACHE', 'CHECKSUM', 'COMMIT', 'DEALLOCATE', 'DO', 'FLUSH', 'HANDLER', 'HELP', 'INSTALL', 'PREPARE', 'REPAIR', 'RESET', 'ROLLBACK', 'SAVEPOINT', 'START', 'STOP', 'TRUNCATE', 'UNINSTALL', 'XA', 'EXECUTE', 'SHUTDOWN', '--', '(', ';'}
 root _="abc";
@@ -74,11 +74,11 @@ root SELECTFROM_WHERE="abc";<EOF>
 sqls SELECTFROM_WHERE="abc";
 ```
 加上反引号
-```
+```sql
 SELECT `a` FROM `tb_test` WHERE `name` = "abc";
 ```
 解析出来的关键字带上了反引号
-```
+```bash
 [root@localhost antlr]# python main.py test.sql
 root SELECT`a`FROM`tb_test`WHERE`name`="abc";<EOF>
 sqls SELECT`a`FROM`tb_test`WHERE`name`="abc";
@@ -191,11 +191,11 @@ fragment ID_LITERAL:                 [A-Z_$0-9]*?[A-Z_$]+?[A-Z_$0-9]*;
 ## grammar解析过程
 没有找到打印AST树形结构的办法，只好遍历过程来查看。上文的代码中，enterSqlStatement进入sql解析后，递归printContent打印子节点，可以一窥AST的树形结构
 输入sql
-```
+```sql
 SELECT A FROM TB_TEST WHERE NAME = "abc";
 ```
 得到递归输出
-```
+```bash
 [root@localhost antlr]# python main.py test.sql
 root SELECTAFROMTB_TESTWHERENAME="abc";<EOF>
 sqls SELECTAFROMTB_TESTWHERENAME="abc";
