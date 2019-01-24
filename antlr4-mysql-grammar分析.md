@@ -86,7 +86,7 @@ dml [647 636 616]
 ......
 ```
 
-** 分析grammar语法 **
+**分析grammar语法**
 MySqlParser.g4是正式的语法。找到root入口
 ```
 root
