@@ -1,4 +1,5 @@
 mysqld_main 
+```
 |pre_initialize_performance_schema 
 |my_init 
 |init_pfs_instrument_array 
@@ -37,3 +38,4 @@ mysqld_main
 |gtid_state->save_gtids_of_last_binlog_into_table 
 |clean_up 
 |mysqld_exit 
+```
